@@ -1,0 +1,4 @@
+node_modules/
+failed.txt
+.DS_Store
+Thumbs.db

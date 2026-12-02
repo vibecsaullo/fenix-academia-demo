@@ -68,11 +68,14 @@ window.__smoothNavInit=1;
     var as=root.querySelectorAll?root.querySelectorAll('a'):[];
     for(var i=0;i<as.length;i++)stripLink(as[i]);
   }
+  var linkQ=new Set(),linkScheduled=false;
+  function flushLinks(){linkScheduled=false;linkQ.forEach(scanLinks);linkQ.clear();}
+  function schedLink(n){if(!n)return;linkQ.add(n);if(!linkScheduled){linkScheduled=true;requestAnimationFrame(flushLinks);}}
   new MutationObserver(function(muts){
     for(var i=0;i<muts.length;i++){
       var nodes=muts[i].addedNodes;
-      if(nodes)for(var j=0;j<nodes.length;j++)scanLinks(nodes[j]);
-      if(muts[i].type==='attributes'&&muts[i].target)stripLink(muts[i].target);
+      if(nodes)for(var j=0;j<nodes.length;j++)schedLink(nodes[j]);
+      if(muts[i].type==='attributes'&&muts[i].target)schedLink(muts[i].target);
     }
   }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href','target']});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scanLinks(document.body);});
@@ -211,7 +214,15 @@ footer a[href*="apple.com"]{display:none!important}
 html{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .framer-720oyl-container{will-change:transform,background-color;transform:translateZ(0);backface-visibility:hidden}
 header.framer-t247i6 [data-framer-background-image-wrapper]{will-change:transform;transform:translateZ(0)}
-</style></head>
+.framer-1flct9a,.framer-pQ2YM,.framer-ru214g-container,.framer-6rixnq,.framer-1p6jp98,.framer-kbwzz{
+  will-change:transform,opacity;backface-visibility:hidden
+}
+</style>	<link rel="preload" as="font" type="font/woff2" crossorigin href="/fu/third-party-assets/fontshare/wf/2TYFCBHUANEXS6QGR5EQDUNAFH6LSWM3/AYNOU3VEA4LRTDNKJQUFNVNUTYSGOUOP/UXO4O7K2G3HI3D2VKD7UXVJVJD26P4BQ.woff2">
+	<link rel="preload" as="font" type="font/woff2" crossorigin href="/fu/third-party-assets/fontshare/wf/6U2SGH566NSNERG6RGEV3DSNEK7DL2RF/JRDYRKMSAW2H35IWEQIPL67HAJQ35MG5/JNU3GNMUBPWW6V6JTED3S27XL5HN7NM5.woff2">
+	<link rel="preload" as="font" type="font/woff2" crossorigin href="/fu/third-party-assets/fontshare/wf/7EWHG4AMROQSXDCQTDPGBVASATB7CED2/TJSQTK5FHJ2MYKML5IXF2G6YTGFJLTYL/K4ZMLVLHYIFVTTTWGVOTVGOFUUX7NVGI.woff2">
+	<link rel="preload" as="font" type="font/woff2" crossorigin href="/fu/third-party-assets/fontshare/wf/BNWG6MUI4RTC6WEND2VPDH4MHMIVU3XZ/R5YXY5FMVG6PXU36GNEEA24MIPMEPGSM/CIM4KQCLZSMMLWPVH25IDDSTY4ENPHEY.woff2">
+	<link rel="preload" as="font" type="font/woff2" crossorigin href="/fu/third-party-assets/fontshare/wf/NGBUP45ES3F7RD5XGKPEDJ6QEPO4TMOK/EXDVWJ2EDDVVV65UENMX33EDDYBX6OF7/6P4FPMFQH7CCC7RZ4UU4NKSGJ2RLF7V5.woff2">
+</head>
 <body>
 	
 	<!-- Start of bodyStart -->

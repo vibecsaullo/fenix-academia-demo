@@ -11,9 +11,14 @@
 window.__smoothNavInit=1;
 (function(){
   var origPush=history.pushState.bind(history);
+  var origReplace=history.replaceState.bind(history);
   history.pushState=function(s,t,u){
     if(typeof u==='string'&&u!=='/'&&u!=='./'&&!u.startsWith('/#')&&!u.startsWith('#'))return;
     return origPush(s,t,u);
+  };
+  history.replaceState=function(s,t,u){
+    if(typeof u==='string'&&u!=='/'&&u!=='./'&&!u.startsWith('/#')&&!u.startsWith('#'))return;
+    return origReplace(s,t,u);
   };
   window.open=function(){return null;};
   function isEstrutura(a){
@@ -28,18 +33,25 @@ window.__smoothNavInit=1;
       a.removeAttribute('href');
     }
   }
+  var lastScroll=0;
+  function scrollToEstrutura(){
+    var now=Date.now();
+    if(now-lastScroll<400)return;
+    lastScroll=now;
+    var el=document.querySelector('section.framer-s8jfre');
+    if(el){
+      var y=el.getBoundingClientRect().top+(window.scrollY||window.pageYOffset)-94;
+      window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+    }
+  }
   function handleNav(e){
     var a=e.target&&e.target.closest?e.target.closest('a'):null;
     if(!a)return;
     if(isEstrutura(a)){
       e.preventDefault();
       e.stopImmediatePropagation();
-      if(e.type==='click'||e.type==='touchend'){
-        var el=document.querySelector('section.framer-s8jfre');
-        if(el){
-          var y=el.getBoundingClientRect().top+(window.scrollY||window.pageYOffset)-94;
-          window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
-        }
+      if(e.type==='click'||e.type==='touchend'||e.type==='pointerup'){
+        scrollToEstrutura();
       }
       return;
     }
@@ -48,10 +60,8 @@ window.__smoothNavInit=1;
   }
   window.addEventListener('click',handleNav,true);
   window.addEventListener('auxclick',handleNav,true);
-  window.addEventListener('touchend',function(e){
-    var a=e.target&&e.target.closest?e.target.closest('a'):null;
-    if(a&&!isEstrutura(a)){e.preventDefault();e.stopImmediatePropagation();}
-  },true);
+  window.addEventListener('pointerup',handleNav,true);
+  window.addEventListener('touchend',handleNav,true);
   function scanLinks(root){
     if(!root||root.nodeType!==1)return;
     if(root.tagName==='A')stripLink(root);

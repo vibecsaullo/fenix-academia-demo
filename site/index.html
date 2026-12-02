@@ -222,6 +222,20 @@ header.framer-t247i6 [data-framer-background-image-wrapper]{will-change:transfor
 	<link rel="preload" as="font" type="font/woff2" crossorigin href="/fu/third-party-assets/fontshare/wf/7EWHG4AMROQSXDCQTDPGBVASATB7CED2/TJSQTK5FHJ2MYKML5IXF2G6YTGFJLTYL/K4ZMLVLHYIFVTTTWGVOTVGOFUUX7NVGI.woff2">
 	<link rel="preload" as="font" type="font/woff2" crossorigin href="/fu/third-party-assets/fontshare/wf/BNWG6MUI4RTC6WEND2VPDH4MHMIVU3XZ/R5YXY5FMVG6PXU36GNEEA24MIPMEPGSM/CIM4KQCLZSMMLWPVH25IDDSTY4ENPHEY.woff2">
 	<link rel="preload" as="font" type="font/woff2" crossorigin href="/fu/third-party-assets/fontshare/wf/NGBUP45ES3F7RD5XGKPEDJ6QEPO4TMOK/EXDVWJ2EDDVVV65UENMX33EDDYBX6OF7/6P4FPMFQH7CCC7RZ4UU4NKSGJ2RLF7V5.woff2">
+<style id="hero-stagger-css">
+@keyframes fenixHeroIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+/* 1) Textos (H1 e Subtítulo) aparecem primeiro e imediatamente */
+.framer-6rixnq h1 span,.framer-1p6jp98{
+  animation:fenixHeroIn .42s cubic-bezier(.22,1,.36,1) 0s both!important
+}
+/* 2) Pílula laranja e botões entram suavemente logo depois dos textos */
+.framer-ru214g-container,.framer-kbwzz{
+  animation:fenixHeroIn .48s cubic-bezier(.22,1,.36,1) .24s both
+}
+</style>
 </head>
 <body>
 	

@@ -60,8 +60,8 @@ window.__smoothNavInit=1;
   }
   window.addEventListener('click',handleNav,true);
   window.addEventListener('auxclick',handleNav,true);
-  window.addEventListener('pointerup',handleNav,true);
-  window.addEventListener('touchend',handleNav,true);
+  
+  
   function scanLinks(root){
     if(!root||root.nodeType!==1)return;
     if(root.tagName==='A')stripLink(root);
@@ -131,7 +131,7 @@ window.__smoothNavInit=1;
 .framer-GGVKZ[data-framer-name="Black"] img,.framer-GGVKZ.framer-v-1dnh6ip img,.framer-GGVKZ[data-framer-name="Secondary"] img,.framer-GGVKZ.framer-v-hu2mi0 img{filter:invert(1)}
 </style><style id="nav-5-items">.framer-f0pdkd-container{display:none!important}</style><style id="hero-h1-balance">
 /* Garantir 100% de largura em qualquer notebook/monitor/celular (sem margem lateral) */
-html,body{overflow-x:hidden!important;width:100%!important;max-width:100%!important}
+html,body{overflow-x:clip!important;width:100%!important;max-width:100%!important}
 .framer-EqUr2.framer-72rtr7,.framer-8uiob,.framer-17otu77,
 header.framer-t247i6,section.framer-18suk0i,section.framer-1083003,section.framer-s8jfre,footer{
   width:100%!important;max-width:100%!important;box-sizing:border-box!important

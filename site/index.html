@@ -7,6 +7,68 @@
 	<link rel="icon" type="image/png" sizes="64x64" href="/fu/images/favicon.png?v=1">
 	<link rel="apple-touch-icon" href="/fu/images/favicon.png?v=1">
 	<meta charset="utf-8">
+	<script>
+window.__smoothNavInit=1;
+(function(){
+  var origPush=history.pushState.bind(history);
+  history.pushState=function(s,t,u){
+    if(typeof u==='string'&&u!=='/'&&u!=='./'&&!u.startsWith('/#')&&!u.startsWith('#'))return;
+    return origPush(s,t,u);
+  };
+  window.open=function(){return null;};
+  function isEstrutura(a){
+    var txt=(a.innerText||a.textContent||'').trim().toUpperCase();
+    return txt==='ESTRUTURA';
+  }
+  function stripLink(a){
+    if(!a||a.tagName!=='A')return;
+    if(a.hasAttribute('target'))a.removeAttribute('target');
+    if(!isEstrutura(a)&&a.hasAttribute('href')){
+      a.setAttribute('data-orig-href',a.getAttribute('href'));
+      a.removeAttribute('href');
+    }
+  }
+  function handleNav(e){
+    var a=e.target&&e.target.closest?e.target.closest('a'):null;
+    if(!a)return;
+    if(isEstrutura(a)){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(e.type==='click'||e.type==='touchend'){
+        var el=document.querySelector('section.framer-s8jfre');
+        if(el){
+          var y=el.getBoundingClientRect().top+(window.scrollY||window.pageYOffset)-94;
+          window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+        }
+      }
+      return;
+    }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+  window.addEventListener('click',handleNav,true);
+  window.addEventListener('auxclick',handleNav,true);
+  window.addEventListener('touchend',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a'):null;
+    if(a&&!isEstrutura(a)){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  function scanLinks(root){
+    if(!root||root.nodeType!==1)return;
+    if(root.tagName==='A')stripLink(root);
+    var as=root.querySelectorAll?root.querySelectorAll('a'):[];
+    for(var i=0;i<as.length;i++)stripLink(as[i]);
+  }
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var nodes=muts[i].addedNodes;
+      if(nodes)for(var j=0;j<nodes.length;j++)scanLinks(nodes[j]);
+      if(muts[i].type==='attributes'&&muts[i].target)stripLink(muts[i].target);
+    }
+  }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href','target']});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scanLinks(document.body);});
+  else if(document.body)scanLinks(document.body);
+})();
+</script>
 	<meta name="viewport" content="width=device-width">
 	<meta name="generator" content="Framer e9926bd">
 	<title>Fenix Academia - A mais avaliada de sinop</title>
@@ -302,49 +364,5 @@ window.__trObj=function(v){
 	<!-- Start of bodyEnd -->
     
     <!-- End of bodyEnd -->
-<script>window.__stickyNavInit=1;(function(){var t=false,last=null;function update(){t=false;var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;var sc=y>40;if(sc!==last){last=sc;document.documentElement.classList.toggle('is-scrolled',sc);}}function onS(){if(!t){t=true;requestAnimationFrame(update);}}window.addEventListener('scroll',onS,{passive:true,capture:true});update();})();</script><script>
-window.__smoothNavInit=1;
-(function(){
-  var origPush=history.pushState.bind(history);
-  history.pushState=function(s,t,u){
-    if(typeof u==='string'&&u!=='/'&&u!=='./'&&!u.startsWith('/#')&&!u.startsWith('#'))return;
-    return origPush(s,t,u);
-  };
-  window.open=function(){return null;};
-  function handleNav(e){
-    var a=e.target&&e.target.closest?e.target.closest('a'):null;
-    if(!a)return;
-    var txt=(a.innerText||a.textContent||'').trim().toUpperCase();
-    if(txt==='ESTRUTURA'){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if(e.type==='click'){
-        var el=document.querySelector('section.framer-s8jfre');
-        if(el){
-          var y=el.getBoundingClientRect().top+(window.scrollY||window.pageYOffset)-94;
-          window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
-        }
-      }
-      return;
-    }
-    e.preventDefault();
-    e.stopImmediatePropagation();
-  }
-  window.addEventListener('click',handleNav,true);
-  window.addEventListener('auxclick',handleNav,true);
-  new MutationObserver(function(muts){
-    for(var i=0;i<muts.length;i++){
-      var nodes=muts[i].addedNodes;
-      if(!nodes)continue;
-      for(var j=0;j<nodes.length;j++){
-        var n=nodes[j];
-        if(n.nodeType!==1)continue;
-        if(n.tagName==='A'&&n.hasAttribute('target'))n.removeAttribute('target');
-        var as=n.querySelectorAll?n.querySelectorAll('a[target]'):[];
-        for(var k=0;k<as.length;k++)as[k].removeAttribute('target');
-      }
-    }
-  }).observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script></body>
+<script>window.__stickyNavInit=1;(function(){var t=false,last=null;function update(){t=false;var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;var sc=y>40;if(sc!==last){last=sc;document.documentElement.classList.toggle('is-scrolled',sc);}}function onS(){if(!t){t=true;requestAnimationFrame(update);}}window.addEventListener('scroll',onS,{passive:true,capture:true});update();})();</script></body>
 </html>

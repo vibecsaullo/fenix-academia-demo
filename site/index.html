@@ -268,7 +268,7 @@ window.__trObj=function(v){
   var origFetch=window.fetch.bind(window);
   var cmsCache=new Map();
   window.fetch=function(input,init){
-    var url=typeof input==='string'?input:(input&&input.url)||'';
+    var url=typeof input==='string'?input:(input&&(input.url||input.href))||String(input||'');
     var m=url.match(/^(.*?\.framercms)\?range=(\d+)-(\d+)$/);
     if(!m)return origFetch(input,init);
     var base=m[1],start=parseInt(m[2],10),end=parseInt(m[3],10);

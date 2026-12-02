@@ -1,0 +1,7 @@
+{
+  "buildCommand": "",
+  "outputDirectory": "site",
+  "rewrites": [
+    { "source": "/((?!fu/).*)", "destination": "/index.html" }
+  ]
+}

@@ -131,9 +131,6 @@ footer [data-framer-component-type="RichTextContainer"]:has(a[href*="#horarios"]
 .framer-s8jfre .framer-a6unil-container .framer-83yrfp > :nth-child(2){flex:1 1 100%!important;width:100%!important;max-width:100%!important;min-width:0!important}
 .framer-s8jfre .framer-a6unil-container p,.framer-s8jfre .framer-a6unil-container h4,.framer-s8jfre .framer-a6unil-container h5{white-space:normal!important;word-break:break-word!important;line-height:1.35!important}
 </style><style id="footer-custom-css">
-/* Desativar cliques nos links de texto do rodapé temporariamente, mantendo hover nos cards do Instagram */
-footer a{pointer-events:none!important;cursor:default!important}
-footer a:has(img){pointer-events:auto!important;cursor:pointer!important}
 /* Ocultar botões de baixar app (Google Play / App Store) no rodapé */
 footer .framer-gq9ypu,
 footer a[href*="play.google.com"],
@@ -302,38 +299,22 @@ window.__trObj=function(v){
 <script>window.__stickyNavInit=1;(function(){function onS(){var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;document.documentElement.classList.toggle('is-scrolled',y>40);}window.addEventListener('scroll',onS,{passive:true,capture:true});onS();})();</script><script>
 window.__smoothNavInit=1;
 (function(){
-  var map={
-    'MODALIDADES':'section[data-framer-name="Class"]',
-    'ESTRUTURA':'section.framer-s8jfre',
-    
-    
-    
-    
-    
-    'CONHEÇA A FENIX':'section[data-framer-name="Why Choose Us"]',
-    'CONHECA A FENIX':'section[data-framer-name="Why Choose Us"]',
-    'AGENDAR AULA GRATIS':'section.framer-lfNyV','AGENDAR AULA EXPERIMENTAL':'section.framer-lfNyV'
-  };
-  function smoothScrollTo(el){
-    if(!el)return;
-    var y=el.getBoundingClientRect().top+(window.scrollY||window.pageYOffset)-94;
-    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
-  }
   document.addEventListener('click',function(e){
-    var a=e.target&&e.target.closest?e.target.closest('.framer-720oyl-container a, .framer-1wpqg6-container a, a'):null;
+    var a=e.target&&e.target.closest?e.target.closest('a'):null;
     if(!a)return;
-    var inNav=!!a.closest('.framer-720oyl-container');
     var txt=(a.innerText||a.textContent||'').trim().toUpperCase();
-    if(txt.includes('AGENDAR AULA NO WHATSAPP')||(inNav&&(txt==='WELLHUB'||txt==='HORÁRIOS'||txt==='HORARIOS'||txt==='LOCALIZAÇÃO'||txt==='LOCALIZACAO'))){e.preventDefault();e.stopPropagation();return;}
-    var sel=map[txt];
-    if(sel&&(inNav||txt==='CONHEÇA A FENIX'||txt==='AGENDAR AULA GRATIS')){
-      var el=document.querySelector(sel);
+    if(txt==='ESTRUTURA'&&a.closest('.framer-720oyl-container')){
+      var el=document.querySelector('section.framer-s8jfre');
       if(el){
         e.preventDefault();
         e.stopPropagation();
-        smoothScrollTo(el);
+        var y=el.getBoundingClientRect().top+(window.scrollY||window.pageYOffset)-94;
+        window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
       }
+      return;
     }
+    e.preventDefault();
+    e.stopPropagation();
   },true);
 })();
 </script></body>

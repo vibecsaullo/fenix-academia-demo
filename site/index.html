@@ -758,6 +758,7 @@ header.framer-t247i6 [data-framer-background-image-wrapper]{will-change:transfor
   left: 50%;
   transform: translate(-50%, -50%);
 }
+.fenix-leaflet-map .leaflet-popup-pane { z-index: 850 !important; }
 .fenix-leaflet-map .leaflet-popup-content-wrapper {
   background: #181818;
   color: #ffffff;
@@ -1015,7 +1016,7 @@ window.__trObj=function(v){
       scrollWheelZoom: false,
       attributionControl: true
     });
-    window.L.control.zoom({ position: 'topright' }).addTo(map);
+    window.L.control.zoom({ position: 'bottomleft' }).addTo(map);
     window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap'

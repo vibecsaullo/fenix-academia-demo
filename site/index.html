@@ -694,7 +694,7 @@ header.framer-t247i6 [data-framer-background-image-wrapper]{will-change:transfor
   font-family: "Inter", "Manrope", sans-serif;
 }
 .fenix-leaflet-map .leaflet-tile-pane {
-  filter: grayscale(100%) contrast(0.92) brightness(1.18);
+  filter: grayscale(100%) invert(92%) contrast(1.18) brightness(0.76);
   opacity: 0.96;
 }
 .fenix-leaflet-map .leaflet-control-zoom {
@@ -1011,14 +1011,14 @@ window.__trObj=function(v){
     var map = window.L.map(el, {
       center: [LAT, LNG],
       zoom: 16,
-      zoomControl: true,
+      zoomControl: false,
       scrollWheelZoom: false,
       attributionControl: true
     });
-    window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
-      maxZoom: 20,
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    window.L.control.zoom({ position: 'topright' }).addTo(map);
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
     }).addTo(map);
     var icon = window.L.divIcon({
       className: 'fenix-map-pin-wrap',

@@ -2,26 +2,45 @@
   "buildCommand": "",
   "outputDirectory": "site",
   "rewrites": [
-    { "source": "/((?!fu/).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!fu/).*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/fu/images/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/fu/third-party-assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/fu/cms/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/free-trial",
+      "destination": "/contact",
+      "permanent": false
     }
   ]
 }

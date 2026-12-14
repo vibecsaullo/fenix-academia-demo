@@ -830,19 +830,93 @@ header.framer-t247i6 [data-framer-background-image-wrapper]{will-change:transfor
     gap: 22px !important;
   }
 }
+</style><style id="fenix-nav-active-css">
+nav a[data-fenix-nav="active"]{background-color:#000000 !important;border-radius:4px !important}
+nav a[data-fenix-nav="active"],nav a[data-fenix-nav="active"] *{color:#ffffff !important;--framer-text-color:#ffffff !important}
+nav a[data-fenix-nav="inactive"]{background-color:rgba(255,255,255,0) !important}
+nav a[data-fenix-nav="inactive"],nav a[data-fenix-nav="inactive"] *{color:#000000 !important;--framer-text-color:#000000 !important}
+nav a[data-fenix-nav="inactive"]:hover{background-color:rgb(253,105,52) !important}
+nav a[data-fenix-nav="inactive"]:hover,nav a[data-fenix-nav="inactive"]:hover *{color:#ffffff !important;--framer-text-color:#ffffff !important}
 </style><script id="fenix-nav-anchors">
 (function(){
   var MAP={
     'MODALIDADES':'section.framer-85gn8q',
     'ESTRUTURA':'section.framer-s8jfre',
     'WELLHUB':'section.framer-19f6cn6',
+    'HORÁRIOS':'footer',
+    'HORARIOS':'footer',
     'LOCALIZAÇÃO':'section.framer-k203hb',
     'LOCALIZACAO':'section.framer-k203hb'
   };
-  function goSection(sel){
+  var SECTIONS=[
+    {key:'MODALIDADES',sel:'section.framer-85gn8q'},
+    {key:'ESTRUTURA',sel:'section.framer-s8jfre'},
+    {key:'WELLHUB',sel:'section.framer-19f6cn6'},
+    {key:'LOCALIZAÇÃO',sel:'section.framer-k203hb'},
+    {key:'HORÁRIOS',sel:'footer'}
+  ];
+  var lockUntil=0;
+  function normKey(t){
+    t=(t||'').trim().toUpperCase();
+    if(t==='LOCALIZACAO')return 'LOCALIZAÇÃO';
+    if(t==='HORARIOS')return 'HORÁRIOS';
+    return t;
+  }
+  function setActiveNav(activeKey){
+    if(location.pathname!=='/'&&location.pathname!=='')return;
+    var norm=normKey(activeKey);
+    var links=document.querySelectorAll('nav a');
+    for(var i=0;i<links.length;i++){
+      var a=links[i];
+      var txt=normKey(a.innerText||a.textContent||'');
+      if(!MAP[txt])continue;
+      if(norm&&txt===norm){
+        a.setAttribute('data-fenix-nav','active');
+      }else{
+        a.setAttribute('data-fenix-nav','inactive');
+      }
+    }
+  }
+  function updateByScroll(){
+    if(Date.now()<lockUntil)return;
+    if(location.pathname!=='/'&&location.pathname!=='')return;
+    var y=(window.scrollY||window.pageYOffset)+180;
+    var best=null;
+    var bestTop=-Infinity;
+    for(var i=0;i<SECTIONS.length;i++){
+      var el=document.querySelector(SECTIONS[i].sel);
+      if(!el)continue;
+      var top=el.getBoundingClientRect().top+(window.scrollY||window.pageYOffset);
+      if(top<=y&&top>bestTop){
+        bestTop=top;
+        best=SECTIONS[i].key;
+      }
+    }
+    if(window.innerHeight+(window.scrollY||window.pageYOffset)>=document.documentElement.scrollHeight-40){
+      best='HORÁRIOS';
+    }
+    if(best){
+      setActiveNav(best);
+    }else{
+      setActiveNav('');
+    }
+  }
+  var rafId=0;
+  window.addEventListener('scroll',function(){
+    if(rafId)return;
+    rafId=requestAnimationFrame(function(){
+      rafId=0;
+      updateByScroll();
+    });
+  },{passive:true});
+  function goSection(sel,key){
     if(location.pathname!=='/'&&location.pathname!==''){
-      location.href='/#'+encodeURIComponent(sel);
+      location.href='/#'+encodeURIComponent(sel)+(key?'|'+encodeURIComponent(key):'');
       return;
+    }
+    if(key){
+      lockUntil=Date.now()+950;
+      setActiveNav(key);
     }
     var el=document.querySelector(sel);
     if(el){
@@ -859,7 +933,7 @@ header.framer-t247i6 [data-framer-background-image-wrapper]{will-change:transfor
     if(MAP[txt]){
       e.preventDefault();
       e.stopImmediatePropagation();
-      goSection(MAP[txt]);
+      goSection(MAP[txt],txt);
       return;
     }
     if(txt==='FALE COM A FÊNIX'||txt==='FALE COM A FENIX'){
@@ -869,10 +943,15 @@ header.framer-t247i6 [data-framer-background-image-wrapper]{will-change:transfor
     }
   },true);
   if(location.hash&&location.hash.length>2){
-    var targetSel=decodeURIComponent(location.hash.slice(1));
-    if(targetSel.indexOf('section.')===0){
-      setTimeout(function(){goSection(targetSel);},450);
+    var raw=location.hash.slice(1);
+    var parts=raw.split('|');
+    var targetSel=decodeURIComponent(parts[0]);
+    var targetKey=parts[1]?decodeURIComponent(parts[1]):'';
+    if(targetSel.indexOf('section.')===0||targetSel==='footer'){
+      setTimeout(function(){goSection(targetSel,targetKey);},450);
     }
+  }else{
+    setTimeout(updateByScroll,300);
   }
 })();
 </script><style id="fenix-classes-css">

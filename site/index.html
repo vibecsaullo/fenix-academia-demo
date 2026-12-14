@@ -1633,6 +1633,7 @@ video::-webkit-media-controls-overlay-play-button {
 </style>
 <!-- FENIX_SEO_HEAD_START -->
 <link rel="canonical" href="https://fenixacademia.com/">
+<link rel="alternate" type="text/plain" href="https://fenixacademia.com/llms.txt" title="LLMs.txt">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="geo.region" content="BR-MT">
 <meta name="geo.placename" content="Sinop">
@@ -1647,11 +1648,20 @@ video::-webkit-media-controls-overlay-play-button {
   "@context": "https://schema.org",
   "@type": "ExerciseGym",
   "name": "Fênix Academia",
+  "description": "Academia em Sinop - MT com treino guiado, musculação com equipamentos ergonômicos sem filas, aulas coletivas (G-A-P, Circuito Funcional, Bodycombat e Abdômen), Wellhub a partir do plano Silver e estacionamento próprio.",
   "url": "https://fenixacademia.com",
   "image": "https://fenixacademia.com/fu/images/fenix-drive/IMG_7899.jpg",
   "telephone": "+55-66-98436-5888",
   "email": "rjacademiafitness@gmail.com",
   "priceRange": "$",
+  "areaServed": {
+    "@type": "City",
+    "name": "Sinop",
+    "containedInPlace": {
+      "@type": "State",
+      "name": "Mato Grosso"
+    }
+  },
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "Rua das Caviúnas, 1491 (anexo à AABB)",
@@ -1659,6 +1669,39 @@ video::-webkit-media-controls-overlay-play-button {
     "addressRegion": "MT",
     "postalCode": "78550-200",
     "addressCountry": "BR"
+  },
+  "amenityFeature": [
+    { "@type": "LocationFeatureSpecification", "name": "Treino guiado com professores no salão", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Estacionamento próprio", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Ambiente climatizado", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Wellhub (a partir do plano Silver)", "value": true }
+  ],
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Planos da Fênix Academia",
+    "itemListElement": [
+      {
+        "@type": "Offer",
+        "name": "Plano Mensal",
+        "price": "230.00",
+        "priceCurrency": "BRL",
+        "description": "Pagamento mês a mês, liberdade total sem fidelidade."
+      },
+      {
+        "@type": "Offer",
+        "name": "Plano Recorrente",
+        "price": "187.00",
+        "priceCurrency": "BRL",
+        "description": "Cobrança automática no cartão sem usar o limite, fidelidade mínima de 3 meses e 1 consulta com 50% de desconto na matrícula."
+      },
+      {
+        "@type": "Offer",
+        "name": "Plano BLACK",
+        "price": "149.90",
+        "priceCurrency": "BRL",
+        "description": "12x de R$ 149,90 no cartão, suspensão por até 90 dias, 3 consultas com nutricionista bônus e 5 cortesias mensais para amigos."
+      }
+    ]
   },
   "openingHoursSpecification": [
     {
@@ -1697,34 +1740,105 @@ video::-webkit-media-controls-overlay-play-button {
   ]
 }
 </script>
+<script type="application/ld+json" id="fenix-schema-faq">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Quais são os 3 planos disponíveis na Fênix?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oferecemos três modalidades de contratação — Plano Mensal (R$ 230,00), Plano Recorrente (R$ 187,00/mês) e Plano BLACK (12x de R$ 149,90) — com condições pensadas para diferentes rotinas."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Qual plano é melhor para mim?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Para liberdade mês a mês sem fidelidade, o Mensal é ideal; se preferir não usar o limite do cartão, escolha o Recorrente; já o Plano BLACK é a opção mais completa, com suspensão de até 90 dias, 3 consultas com nutricionista e 5 cortesias mensais."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Vocês aceitam Wellhub (antigo Gympass)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sim! A Fênix Academia aceita Wellhub a partir do Plano Silver, além dos nossos planos diretos na recepção e pelo WhatsApp."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Quais os horários de funcionamento da Fênix?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Segunda a sexta das 05:00h às 21:30h; sábados das 07:00h às 11:00h e das 16:00h às 18:00h; e domingos das 09:00h às 11:00h."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Quais modalidades estão incluídas?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Musculação completa e aulas coletivas de G-A-P, Circuito Funcional, Bodycombat e Abdômen, além de área completa de cardio."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Posso conhecer a academia antes de me matricular?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sim! Basta clicar no botão do WhatsApp (66) 98436-5888 para agendar uma visita e conhecer toda a estrutura e o treino guiado em Sinop."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Onde fica a academia e tem estacionamento?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ficamos na Rua das Caviúnas, 1491 (anexo à AABB), Setor Comercial, Sinop - MT, com estacionamento exclusivo, armários, vestiários com chuveiros e Wi-Fi."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json" id="fenix-schema-breadcrumbs">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://fenixacademia.com/"}]}</script>
 <script id="fenix-route-seo">
 (function(){
   var BASE="https://fenixacademia.com";
   var ROUTES={
     "/":{
       title:"Fênix Academia em Sinop | Musculação, Treino Guiado e Wellhub",
-      desc:"Fênix Academia em Sinop - MT (Rua das Caviúnas, 1491, anexo à AABB). Musculação sem filas, treino guiado, aulas coletivas, Wellhub e planos flexíveis."
+      desc:"Fênix Academia em Sinop - MT (Rua das Caviúnas, 1491, anexo à AABB). Musculação sem filas, treino guiado, aulas coletivas, Wellhub e planos flexíveis.",
+      crumb:null
     },
     "/about":{
       title:"Sobre a Fênix Academia em Sinop | Treino Guiado e Estrutura",
-      desc:"Conheça a história da Fênix Academia em Sinop, nosso método de treino guiado, estrutura completa, estacionamento próprio e perguntas frequentes."
+      desc:"Conheça a história da Fênix Academia em Sinop, nosso método de treino guiado, estrutura completa, estacionamento próprio e perguntas frequentes.",
+      crumb:"Sobre a Fênix"
     },
     "/program":{
       title:"Aulas Coletivas em Sinop | G-A-P, Circuito Funcional, Bodycombat e Abdômen",
-      desc:"Confira as aulas coletivas da Fênix Academia em Sinop: G-A-P, Circuito Funcional, Bodycombat e Abdômen com professores presentes no salão."
+      desc:"Confira as aulas coletivas da Fênix Academia em Sinop: G-A-P, Circuito Funcional, Bodycombat e Abdômen com professores presentes no salão.",
+      crumb:"Aulas Coletivas"
     },
     "/legal/privacy-policy":{
       title:"Política de Privacidade | Fênix Academia Sinop",
-      desc:"Política de privacidade e tratamento de dados da Fênix Academia em Sinop - MT."
+      desc:"Política de privacidade e tratamento de dados da Fênix Academia em Sinop - MT.",
+      crumb:"Política de Privacidade"
     },
     "/legal/terms-conditions":{
       title:"Termos e Condições | Fênix Academia Sinop",
-      desc:"Termos e condições de uso do site e atendimento da Fênix Academia em Sinop - MT."
+      desc:"Termos e condições de uso do site e atendimento da Fênix Academia em Sinop - MT.",
+      crumb:"Termos e Condições"
     },
     "/404":{
       title:"Página não encontrada | Fênix Academia Sinop",
       desc:"Página não encontrada.",
-      noindex:true
+      noindex:true,
+      crumb:"404"
     }
   };
   function applySeo(){
@@ -1742,6 +1856,12 @@ video::-webkit-media-controls-overlay-play-button {
     setMeta('meta[name="robots"]',meta.noindex?"noindex, nofollow":"index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
     var can=document.querySelector('link[rel="canonical"]');
     if(can)can.setAttribute("href",BASE+(p==="/"?"/":p));
+    var bc=document.getElementById("fenix-schema-breadcrumbs");
+    if(bc){
+      var list=[{"@type":"ListItem","position":1,"name":"Início","item":BASE+"/"}];
+      if(meta.crumb)list.push({"@type":"ListItem","position":2,"name":meta.crumb,"item":BASE+p});
+      bc.textContent=JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":list});
+    }
   }
   applySeo();
   var _ps=history.pushState;
@@ -1752,6 +1872,36 @@ video::-webkit-media-controls-overlay-play-button {
 <!-- FENIX_SEO_HEAD_END -->
 </head>
 <body>
+<noscript id="fenix-seo-noscript">
+  <main>
+    <h1>Fênix Academia em Sinop - MT | Musculação, Treino Guiado e Aulas Coletivas</h1>
+    <p>Localizada na Rua das Caviúnas, 1491 (anexo à AABB), Setor Comercial, Sinop - MT. Equipamentos modernos sem filas, treino guiado com professores no salão, estacionamento próprio, ambiente climatizado e nota 4,9 estrelas no Google.</p>
+    <h2>Horários de Funcionamento</h2>
+    <ul>
+      <li>Segunda a sexta: 05h00 às 21h30</li>
+      <li>Sábado: 07h00 às 11h00 e 16h00 às 18h00</li>
+      <li>Domingo: 09h00 às 11h00</li>
+    </ul>
+    <h2>Planos e Wellhub</h2>
+    <table>
+      <thead><tr><th>Plano</th><th>Valor</th><th>Condições</th></tr></thead>
+      <tbody>
+        <tr><td>Plano Mensal</td><td>R$ 230,00</td><td>Pagamento mês a mês, sem fidelidade.</td></tr>
+        <tr><td>Plano Recorrente</td><td>R$ 187,00/mês</td><td>Automático no cartão sem usar o limite, fidelidade mínima de 3 meses, 1 consulta com 50% de desconto na matrícula.</td></tr>
+        <tr><td>Plano BLACK</td><td>12x de R$ 149,90</td><td>Suspensão até 90 dias, 3 consultas com nutricionista e 5 cortesias mensais para amigos.</td></tr>
+        <tr><td>Wellhub (Gympass)</td><td>A partir do Silver</td><td>Acesso à estrutura completa conforme plano Wellhub.</td></tr>
+      </tbody>
+    </table>
+    <h2>Aulas Coletivas</h2>
+    <ul>
+      <li>G-A-P — Prof. Tania</li>
+      <li>Circuito Funcional — Prof. João Gustavo</li>
+      <li>Bodycombat — Prof. João Gustavo</li>
+      <li>Abdômen — Prof. João Gustavo</li>
+    </ul>
+    <p>Contato oficial WhatsApp: (66) 98436-5888 | E-mail: rjacademiafitness@gmail.com | Instagram: @fenixacademia_</p>
+  </main>
+</noscript>
 	
 	<!-- Start of bodyStart -->
     

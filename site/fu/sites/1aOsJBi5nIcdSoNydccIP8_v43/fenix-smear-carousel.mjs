@@ -13,10 +13,7 @@ export const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export const useNativeCarousel = () =>
-  typeof window !== "undefined" &&
-  (prefersReducedMotion() ||
-    window.matchMedia("(max-width: 1023px), (pointer: coarse)").matches);
+export const useNativeCarousel = () => prefersReducedMotion();
 
 export function compile(gl, vertexSrc, fragmentSrc) {
   const shader = (type, source) => {
@@ -511,6 +508,17 @@ export function SmearCarousel({
     let shown = 0;
 
     const measure = () => {
+      if (view.w < 768) {
+        const cardW = Math.min(view.w * 0.44, view.h * 0.52 * 0.8);
+        const cardH = cardW / 0.8;
+        const pitch = cardW * settings.current.spacing;
+        return {
+          cardW,
+          cardH,
+          pitch,
+          start: 0.45,
+        };
+      }
       const cardH = Math.min(view.h * 0.54, view.w * 0.62 * 1.25);
       const cardW = cardH * 0.8;
       const pitch = cardW * settings.current.spacing;

@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /404
+Disallow: /contact
+Disallow: /free-trial
+Disallow: /blog
+Disallow: /trainer
+Disallow: /club
+Disallow: /city
+Disallow: /program-category
+
+Sitemap: https://fenixacademia.com/sitemap.xml

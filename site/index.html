@@ -1631,6 +1631,125 @@ video::-webkit-media-controls-overlay-play-button {
   height: 0 !important;
 }
 </style>
+<!-- FENIX_SEO_HEAD_START -->
+<link rel="canonical" href="https://fenixacademia.com/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="geo.region" content="BR-MT">
+<meta name="geo.placename" content="Sinop">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Fênix Academia">
+<meta property="og:url" content="https://fenixacademia.com/">
+<meta property="og:image" content="https://fenixacademia.com/fu/images/fenix-drive/IMG_7899.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://fenixacademia.com/fu/images/fenix-drive/IMG_7899.jpg">
+<script type="application/ld+json" id="fenix-schema-gym">
+{
+  "@context": "https://schema.org",
+  "@type": "ExerciseGym",
+  "name": "Fênix Academia",
+  "url": "https://fenixacademia.com",
+  "image": "https://fenixacademia.com/fu/images/fenix-drive/IMG_7899.jpg",
+  "telephone": "+55-66-98436-5888",
+  "email": "rjacademiafitness@gmail.com",
+  "priceRange": "$",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Rua das Caviúnas, 1491 (anexo à AABB)",
+    "addressLocality": "Sinop",
+    "addressRegion": "MT",
+    "postalCode": "78550-200",
+    "addressCountry": "BR"
+  },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "05:00",
+      "closes": "21:30"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Saturday",
+      "opens": "07:00",
+      "closes": "11:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Saturday",
+      "opens": "16:00",
+      "closes": "18:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Sunday",
+      "opens": "09:00",
+      "closes": "11:00"
+    }
+  ],
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.9",
+    "reviewCount": "250"
+  },
+  "sameAs": [
+    "https://www.instagram.com/fenixacademia_/",
+    "https://www.facebook.com/fenixacademiasinop"
+  ]
+}
+</script>
+<script id="fenix-route-seo">
+(function(){
+  var BASE="https://fenixacademia.com";
+  var ROUTES={
+    "/":{
+      title:"Fênix Academia em Sinop | Musculação, Treino Guiado e Wellhub",
+      desc:"Fênix Academia em Sinop - MT (Rua das Caviúnas, 1491, anexo à AABB). Musculação sem filas, treino guiado, aulas coletivas, Wellhub e planos flexíveis."
+    },
+    "/about":{
+      title:"Sobre a Fênix Academia em Sinop | Treino Guiado e Estrutura",
+      desc:"Conheça a história da Fênix Academia em Sinop, nosso método de treino guiado, estrutura completa, estacionamento próprio e perguntas frequentes."
+    },
+    "/program":{
+      title:"Aulas Coletivas em Sinop | G-A-P, Circuito Funcional, Bodycombat e Abdômen",
+      desc:"Confira as aulas coletivas da Fênix Academia em Sinop: G-A-P, Circuito Funcional, Bodycombat e Abdômen com professores presentes no salão."
+    },
+    "/legal/privacy-policy":{
+      title:"Política de Privacidade | Fênix Academia Sinop",
+      desc:"Política de privacidade e tratamento de dados da Fênix Academia em Sinop - MT."
+    },
+    "/legal/terms-conditions":{
+      title:"Termos e Condições | Fênix Academia Sinop",
+      desc:"Termos e condições de uso do site e atendimento da Fênix Academia em Sinop - MT."
+    },
+    "/404":{
+      title:"Página não encontrada | Fênix Academia Sinop",
+      desc:"Página não encontrada.",
+      noindex:true
+    }
+  };
+  function applySeo(){
+    var p=(location.pathname||"/").replace(/\/+$/,"")||"/";
+    var meta=ROUTES[p]||ROUTES["/"];
+    document.title=meta.title;
+    var setMeta=function(sel,val){
+      var el=document.querySelector(sel);
+      if(el)el.setAttribute("content",val);
+    };
+    setMeta('meta[name="description"]',meta.desc);
+    setMeta('meta[property="og:title"]',meta.title);
+    setMeta('meta[property="og:description"]',meta.desc);
+    setMeta('meta[property="og:url"]',BASE+(p==="/"?"/":p));
+    setMeta('meta[name="robots"]',meta.noindex?"noindex, nofollow":"index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+    var can=document.querySelector('link[rel="canonical"]');
+    if(can)can.setAttribute("href",BASE+(p==="/"?"/":p));
+  }
+  applySeo();
+  var _ps=history.pushState;
+  history.pushState=function(){_ps.apply(this,arguments);applySeo();};
+  window.addEventListener("popstate",applySeo);
+})();
+</script>
+<!-- FENIX_SEO_HEAD_END -->
 </head>
 <body>
 	

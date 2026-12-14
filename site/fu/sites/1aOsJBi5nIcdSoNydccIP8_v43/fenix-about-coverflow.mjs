@@ -1,31 +1,102 @@
 import { y as useEffect, b as useRef, _ as useState, o as jsx, l as jsxs } from "./react.BDHqUbUU.mjs";
 
-const IMAGES = [
-  { src: "/fu/images/fenix-drive/IMG_7899.jpg", alt: "Treino guiado e atendimento na Fênix Academia em Sinop" },
-  { src: "/fu/images/fenix-drive/IMG_7891.jpg", alt: "Salão de musculação da Fênix Academia" },
-  { src: "/fu/images/fenix-drive/IMG_7892.jpg", alt: "Equipamentos modernos da Fênix Academia" },
-  { src: "/fu/images/fenix-drive/IMG_7893.jpg", alt: "Área de treino livre e aparelhos" },
-  { src: "/fu/images/fenix-drive/IMG_7896.jpg", alt: "Estrutura ampla da Fênix Academia em Sinop" },
-  { src: "/fu/images/fenix-drive/IMG_7905.jpg", alt: "Espaço de aulas coletivas da Fênix" },
-  { src: "/fu/images/fenix-drive/IMG_7909.jpg", alt: "Ambiente climatizado da Fênix Academia" },
-  { src: "/fu/images/fenix-drive/IMG_7920.jpg", alt: "Acompanhamento próximo dos professores" },
-  { src: "/fu/images/fenix-drive/IMG_7924.jpg", alt: "Equipamentos ergonômicos sem filas" },
-  { src: "/fu/images/fenix-drive/IMG_7928.jpg", alt: "Detalhe da estrutura Fênix Academia" },
-  { src: "/fu/images/fenix-drive/IMG_7889.jpg", alt: "Fênix Academia Sinop - Setor Comercial" },
+const MAX_VIDEO_SECONDS = 6;
+
+const VIDEOS = [
+  {
+    src: "https://ik.imagekit.io/saullosumy/Fenix%20Academia/IMG_5784.MOV?tr=f-mp4,w-720",
+    alt: "Treino na Fênix Academia em Sinop - Vídeo 1",
+  },
+  {
+    src: "https://ik.imagekit.io/saullosumy/Fenix%20Academia/IMG_5787.MOV?tr=f-mp4,w-720",
+    alt: "Treino na Fênix Academia em Sinop - Vídeo 2",
+  },
+  {
+    src: "https://ik.imagekit.io/saullosumy/Fenix%20Academia/IMG_8133.MOV?tr=f-mp4,w-720",
+    alt: "Treino na Fênix Academia em Sinop - Vídeo 3",
+  },
+  {
+    src: "https://ik.imagekit.io/saullosumy/Fenix%20Academia/6db3563d-c088-48dc-a087-5e0b2a561a47.mp4?tr=w-720",
+    alt: "Treino na Fênix Academia em Sinop - Vídeo 4",
+  },
+  {
+    src: "https://ik.imagekit.io/saullosumy/Fenix%20Academia/7fbf8279-8731-48a3-90a6-1bb4d8ba859f.mp4?tr=w-720",
+    alt: "Treino na Fênix Academia em Sinop - Vídeo 5",
+  },
+  {
+    src: "https://ik.imagekit.io/saullosumy/Fenix%20Academia/IMG_5783.MOV?tr=f-mp4,w-720",
+    alt: "Treino na Fênix Academia em Sinop - Vídeo 6",
+  },
+  {
+    src: "https://ik.imagekit.io/saullosumy/Fenix%20Academia/IMG_5804.MOV?tr=f-mp4,w-720",
+    alt: "Treino na Fênix Academia em Sinop - Vídeo 7",
+  },
+  {
+    src: "https://ik.imagekit.io/saullosumy/Fenix%20Academia/IMG_5791.MOV?tr=f-mp4,w-720",
+    alt: "Treino na Fênix Academia em Sinop - Vídeo 8",
+  },
+  {
+    src: "https://ik.imagekit.io/saullosumy/Fenix%20Academia/IMG_8132.MOV?tr=f-mp4,w-720",
+    alt: "Treino na Fênix Academia em Sinop - Vídeo 9",
+  },
 ];
 
 const mod = (n, m) => ((n % m) + m) % m;
 
 function circularOffset(index, pos, total) {
-  let d = mod(index - pos + total / 2, total) - total / 2;
-  return d;
+  return mod(index - pos + total / 2, total) - total / 2;
+}
+
+function CoverflowVideo({ src, alt, shouldPlay }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    if (shouldPlay) {
+      v.play().catch(() => {});
+    } else {
+      v.pause();
+    }
+  }, [shouldPlay]);
+
+  return jsx("video", {
+    ref,
+    src,
+    "aria-label": alt,
+    muted: true,
+    autoPlay: true,
+    playsInline: true,
+    preload: "auto",
+    onLoadedData: (e) => {
+      const v = e.currentTarget;
+      v.muted = true;
+      if (shouldPlay) v.play().catch(() => {});
+    },
+    onTimeUpdate: (e) => {
+      const v = e.currentTarget;
+      if (v.currentTime >= MAX_VIDEO_SECONDS) {
+        v.currentTime = 0;
+        if (shouldPlay && v.paused) v.play().catch(() => {});
+      }
+    },
+    onEnded: (e) => {
+      const v = e.currentTarget;
+      v.currentTime = 0;
+      if (shouldPlay) v.play().catch(() => {});
+    },
+  });
 }
 
 export function FenixAboutCoverflow() {
-  const n = IMAGES.length;
+  const n = VIDEOS.length;
   const [pos, setPos] = useState(0);
+  const [inView, setInView] = useState(true);
+  const wrapRef = useRef(null);
   const stateRef = useRef({ pos: 0, target: 0, vel: 0, drag: null, raf: 0 });
-  const stageRef = useRef(null);
   const [slideW, setSlideW] = useState(300);
 
   useEffect(() => {
@@ -35,6 +106,17 @@ export function FenixAboutCoverflow() {
     updateW();
     window.addEventListener("resize", updateW, { passive: true });
     return () => window.removeEventListener("resize", updateW);
+  }, []);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "200px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -130,10 +212,11 @@ export function FenixAboutCoverflow() {
   const activeIdx = mod(Math.round(pos), n);
 
   return jsxs("div", {
+    ref: wrapRef,
     className: "fenix-cf-wrap",
     role: "region",
     "aria-roledescription": "carousel",
-    "aria-label": "Fotos da Fênix Academia",
+    "aria-label": "Vídeos da Fênix Academia",
     tabIndex: 0,
     onKeyDown: (e) => {
       if (e.key === "ArrowRight") {
@@ -146,16 +229,15 @@ export function FenixAboutCoverflow() {
     },
     children: [
       jsx("div", {
-        ref: stageRef,
         className: "fenix-cf-stage",
         onPointerDown,
         onPointerMove,
         onPointerUp,
         onPointerCancel: onPointerUp,
-        children: IMAGES.map((img, i) => {
+        children: VIDEOS.map((vid, i) => {
           const off = circularOffset(i, pos, n);
           const absOff = Math.abs(off);
-          if (absOff > 3.6) return null;
+          const isVisible = absOff <= 3.6;
           const rotateY = Math.max(-75, Math.min(75, -off * 40));
           const translateX = off * (slideW * 0.68);
           const translateZ = -absOff * 100;
@@ -175,15 +257,14 @@ export function FenixAboutCoverflow() {
                 width: `${slideW}px`,
                 transform: `translate3d(calc(-50% + ${translateX.toFixed(2)}px), -50%, ${translateZ.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg)`,
                 zIndex,
-                opacity: absOff > 3 ? Math.max(0, 1 - (absOff - 3) * 1.6) : 1,
+                opacity: !isVisible ? 0 : absOff > 3 ? Math.max(0, 1 - (absOff - 3) * 1.6) : 1,
+                pointerEvents: isVisible ? "auto" : "none",
               },
               children: [
-                jsx("img", {
-                  src: img.src,
-                  alt: img.alt,
-                  loading: i < 3 ? "eager" : "lazy",
-                  decoding: "async",
-                  draggable: false,
+                jsx(CoverflowVideo, {
+                  src: vid.src,
+                  alt: vid.alt,
+                  shouldPlay: inView && isVisible,
                 }),
                 shadowOpacity > 0.01 &&
                   jsx("div", {
@@ -192,22 +273,22 @@ export function FenixAboutCoverflow() {
                   }),
               ],
             },
-            img.src
+            vid.src
           );
         }),
       }),
       jsx("div", {
         className: "fenix-cf-dots",
         role: "tablist",
-        "aria-label": "Selecionar foto",
-        children: IMAGES.map((img, i) =>
+        "aria-label": "Selecionar vídeo",
+        children: VIDEOS.map((vid, i) =>
           jsx(
             "button",
             {
               type: "button",
               role: "tab",
               "aria-selected": i === activeIdx,
-              "aria-label": `Foto ${i + 1} de ${n}`,
+              "aria-label": `Vídeo ${i + 1} de ${n}`,
               className: `fenix-cf-bullet${i === activeIdx ? " is-active" : ""}`,
               onClick: () => goTo(i),
             },

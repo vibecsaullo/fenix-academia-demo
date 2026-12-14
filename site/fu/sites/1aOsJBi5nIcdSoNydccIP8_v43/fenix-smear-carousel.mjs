@@ -118,10 +118,14 @@ export function loadMedia(gl, item, onReady, videoRack) {
     video.muted = true;
     video.defaultMuted = true;
     video.autoplay = true;
+    video.loop = true;
     video.playsInline = true;
+    video.controls = false;
+    video.disablePictureInPicture = true;
     video.preload = "auto";
     video.setAttribute("muted", "");
     video.setAttribute("autoplay", "");
+    video.setAttribute("loop", "");
     video.setAttribute("playsinline", "");
     video.setAttribute("webkit-playsinline", "");
     video.style.cssText = "width:1px;height:1px;object-fit:cover;";
@@ -497,7 +501,7 @@ export function SmearCarousel({
     };
     const videoRack = document.createElement("div");
     videoRack.setAttribute("aria-hidden", "true");
-    videoRack.style.cssText = "position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.001;pointer-events:none;overflow:hidden;z-index:-1;";
+    videoRack.style.cssText = "position:absolute;left:0;top:0;width:16px;height:16px;opacity:0.01;pointer-events:none;overflow:hidden;z-index:0;";
     host.appendChild(videoRack);
     const mediaList = items.map((it) => loadMedia(gl, it, (m) => warm(m), videoRack));
     const hasVideos = mediaList.some((m) => m.isVideo);
@@ -733,6 +737,18 @@ export function SmearCarousel({
       }
       wake();
     };
+    const unlockVideos = () => {
+      mediaList.forEach((m) => {
+        if (m.video) {
+          m.startVideo?.();
+          m.video.muted = true;
+          m.video.defaultMuted = true;
+          if (m.video.paused) m.video.play().catch(() => {});
+        }
+      });
+    };
+    window.addEventListener("touchstart", unlockVideos, { passive: true, capture: true });
+    window.addEventListener("pointerdown", unlockVideos, { passive: true, capture: true });
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
@@ -745,6 +761,8 @@ export function SmearCarousel({
       unwatch();
       engine.current = null;
       wakeRef.current = null;
+      window.removeEventListener("touchstart", unlockVideos, { capture: true });
+      window.removeEventListener("pointerdown", unlockVideos, { capture: true });
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);

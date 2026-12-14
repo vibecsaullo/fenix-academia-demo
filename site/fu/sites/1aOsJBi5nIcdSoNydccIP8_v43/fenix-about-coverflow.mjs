@@ -47,15 +47,28 @@ function circularOffset(index, pos, total) {
   return mod(index - pos + total / 2, total) - total / 2;
 }
 
+function enforceIosAttrs(v) {
+  v.muted = true;
+  v.defaultMuted = true;
+  v.playsInline = true;
+  v.autoplay = true;
+  v.loop = true;
+  v.controls = false;
+  v.disablePictureInPicture = true;
+  v.setAttribute("muted", "");
+  v.setAttribute("playsinline", "");
+  v.setAttribute("webkit-playsinline", "");
+  v.setAttribute("autoplay", "");
+  v.setAttribute("loop", "");
+}
+
 function CoverflowVideo({ src, alt, shouldPlay }) {
   const ref = useRef(null);
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    v.muted = true;
-    v.defaultMuted = true;
-    v.playsInline = true;
+    enforceIosAttrs(v);
     if (shouldPlay) {
       v.play().catch(() => {});
     } else {
@@ -63,19 +76,40 @@ function CoverflowVideo({ src, alt, shouldPlay }) {
     }
   }, [shouldPlay]);
 
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !shouldPlay) return;
+    const unlock = () => {
+      enforceIosAttrs(v);
+      if (v.paused) v.play().catch(() => {});
+    };
+    window.addEventListener("touchstart", unlock, { passive: true, capture: true });
+    window.addEventListener("pointerdown", unlock, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener("touchstart", unlock, { capture: true });
+      window.removeEventListener("pointerdown", unlock, { capture: true });
+    };
+  }, [shouldPlay]);
+
+  const tryPlay = (e) => {
+    const v = e.currentTarget;
+    enforceIosAttrs(v);
+    if (shouldPlay) v.play().catch(() => {});
+  };
+
   return jsx("video", {
     ref,
     src,
     "aria-label": alt,
     muted: true,
     autoPlay: true,
+    loop: true,
     playsInline: true,
+    controls: false,
     preload: "auto",
-    onLoadedData: (e) => {
-      const v = e.currentTarget;
-      v.muted = true;
-      if (shouldPlay) v.play().catch(() => {});
-    },
+    onLoadedMetadata: tryPlay,
+    onLoadedData: tryPlay,
+    onCanPlay: tryPlay,
     onTimeUpdate: (e) => {
       const v = e.currentTarget;
       if (v.currentTime >= MAX_VIDEO_SECONDS) {
@@ -210,6 +244,7 @@ export function FenixAboutCoverflow() {
   };
 
   const activeIdx = mod(Math.round(pos), n);
+  const maxActiveDist = slideW <= 220 ? 1.6 : 2.6;
 
   return jsxs("div", {
     ref: wrapRef,
@@ -238,6 +273,7 @@ export function FenixAboutCoverflow() {
           const off = circularOffset(i, pos, n);
           const absOff = Math.abs(off);
           const isVisible = absOff <= 3.6;
+          const shouldPlay = inView && absOff <= maxActiveDist;
           const rotateY = Math.max(-75, Math.min(75, -off * 40));
           const translateX = off * (slideW * 0.68);
           const translateZ = -absOff * 100;
@@ -264,7 +300,7 @@ export function FenixAboutCoverflow() {
                 jsx(CoverflowVideo, {
                   src: vid.src,
                   alt: vid.alt,
-                  shouldPlay: inView && isVisible,
+                  shouldPlay,
                 }),
                 shadowOpacity > 0.01 &&
                   jsx("div", {

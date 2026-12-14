@@ -56,7 +56,9 @@ export function planeVertices(columns = 1, rows = columns) {
   return new Float32Array(out);
 }
 
-export function loadPhoto(gl, src, onReady) {
+const MAX_VIDEO_SECONDS = 6;
+
+export function loadMedia(gl, item, onReady) {
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(
@@ -68,35 +70,128 @@ export function loadPhoto(gl, src, onReady) {
     0,
     gl.RGBA,
     gl.UNSIGNED_BYTE,
-    new Uint8Array([0, 0, 0, 255])
+    new Uint8Array([18, 18, 18, 255])
   );
-  const photo = { tex, w: 1, h: 1, ready: false, img: new Image() };
-  photo.img.crossOrigin = "anonymous";
-  photo.img.decoding = "async";
-  photo.img.onload = async () => {
-    await photo.img.decode().catch(() => {});
-    if (gl.isContextLost() || !photo.img.onload) return;
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo.img);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+
+  const media = {
+    tex,
+    w: 1,
+    h: 1,
+    ready: false,
+    isVideo: false,
+    hasVideoFrame: false,
+    lastVideoTime: -1,
+    img: null,
+    video: null,
+    disposed: false,
+  };
+
+  // Load lightweight fallback/poster image immediately so cards never appear blank
+  if (item.src) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    media.img = img;
+    img.onload = async () => {
+      await img.decode().catch(() => {});
+      if (media.disposed || gl.isContextLost() || media.hasVideoFrame) return;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      media.w = img.naturalWidth || 1;
+      media.h = img.naturalHeight || 1;
+      media.ready = true;
+      onReady(media);
+    };
+    img.src = item.src;
+  }
+
+  // Load muted looping video capped at 6s
+  if (item.videoSrc) {
+    const video = document.createElement("video");
+    video.crossOrigin = "anonymous";
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    media.video = video;
+    media.isVideo = true;
+
+    const enforceLoop6s = () => {
+      if (video.currentTime >= MAX_VIDEO_SECONDS) {
+        video.currentTime = 0;
+      }
+    };
+
+    const onFrameReady = () => {
+      if (media.disposed || gl.isContextLost()) return;
+      if (video.videoWidth > 0 && video.videoHeight > 0) {
+        media.w = video.videoWidth;
+        media.h = video.videoHeight;
+        media.ready = true;
+        media.hasVideoFrame = true;
+      }
+      video.play().catch(() => {});
+      onReady(media);
+    };
+
+    video.addEventListener("loadeddata", onFrameReady);
+    video.addEventListener("canplay", onFrameReady);
+    video.addEventListener("timeupdate", enforceLoop6s);
+    video.addEventListener("ended", () => {
+      if (media.disposed) return;
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    });
+
+    video.src = item.videoSrc;
+    video.load();
+  }
+
+  return media;
+}
+
+export function syncVideoTexture(gl, media) {
+  const v = media.video;
+  if (!v || media.disposed || gl.isContextLost()) return false;
+  if (v.currentTime >= MAX_VIDEO_SECONDS) {
+    v.currentTime = 0;
+  }
+  if (v.readyState < 2) return false;
+  if (media.lastVideoTime === v.currentTime && media.hasVideoFrame) return false;
+
+  gl.bindTexture(gl.TEXTURE_2D, media.tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
+  if (!media.hasVideoFrame) {
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    Object.assign(photo, {
-      w: photo.img.naturalWidth,
-      h: photo.img.naturalHeight,
-      ready: true,
-    });
-    onReady();
-  };
-  photo.img.src = src;
-  return photo;
+  }
+  media.w = v.videoWidth || media.w;
+  media.h = v.videoHeight || media.h;
+  media.ready = true;
+  media.hasVideoFrame = true;
+  media.lastVideoTime = v.currentTime;
+  return true;
 }
 
-export function disposePhoto(gl, photo) {
-  photo.img.onload = null;
-  gl.deleteTexture(photo.tex);
+export function disposeMedia(gl, media) {
+  media.disposed = true;
+  if (media.img) media.img.onload = null;
+  if (media.video) {
+    try {
+      media.video.pause();
+      media.video.removeAttribute("src");
+      media.video.load();
+    } catch {}
+  }
+  gl.deleteTexture(media.tex);
 }
 
 export function fitCanvas(canvas, maxDpr = 2) {
@@ -109,34 +204,41 @@ export function fitCanvas(canvas, maxDpr = 2) {
   return true;
 }
 
-export function frameLoop(el, frame) {
+export function frameLoop(el, frame, onVisibility) {
   let raf = 0;
   let last = 0;
   let onScreen = true;
   const tick = (now) => {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
-    raf =
-      frame(dt, now) && onScreen && !document.hidden
-        ? requestAnimationFrame(tick)
-        : 0;
+    const active = frame(dt, now);
+    raf = active && onScreen && !document.hidden ? requestAnimationFrame(tick) : 0;
     if (!raf) last = 0;
   };
   const wake = () => {
     if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(tick);
   };
-  const io = new IntersectionObserver(([e]) => {
-    onScreen = e.isIntersecting;
-    wake();
-  });
+  const io = new IntersectionObserver(
+    ([e]) => {
+      onScreen = e.isIntersecting;
+      onVisibility?.(onScreen && !document.hidden);
+      wake();
+    },
+    { rootMargin: "150px 0px" }
+  );
   io.observe(el);
-  document.addEventListener("visibilitychange", wake);
+  const onVis = () => {
+    onVisibility?.(onScreen && !document.hidden);
+    wake();
+  };
+  document.addEventListener("visibilitychange", onVis);
   return {
     wake,
+    isVisible: () => onScreen && !document.hidden,
     stop: () => {
       cancelAnimationFrame(raf);
       io.disconnect();
-      document.removeEventListener("visibilitychange", wake);
+      document.removeEventListener("visibilitychange", onVis);
     },
   };
 }
@@ -207,24 +309,20 @@ ${coverGLSL}
 void main() {
   vec2 uv = cover(vUv, uCard, uImageSize);
   float blur = clamp((vStretch - 1.0) * 0.014, 0.0, 0.2) * uSmearBlur;
-  vec2 dx = dFdx(uv);
-  vec2 dy = dFdy(uv);
-  float autoLod = max(0.0, log2(max(length(dx * uImageSize), length(dy * uImageSize))));
   vec3 c;
   if (blur > 0.0006) {
     c = vec3(0.0);
     float total = 0.0;
     float jitter = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-    float lod = max(autoLod, log2(blur * uImageSize.x / 15.0) - 1.0);
-    for (int k = 0; k < 16; k++) {
-      float f = (float(k) + jitter) / 15.0 - 0.5;
+    for (int k = 0; k < 12; k++) {
+      float f = (float(k) + jitter) / 11.0 - 0.5;
       float wgt = 1.0 - abs(f);
-      c += textureLod(uImage, uv + vec2(f * blur, 0.0), lod).rgb * wgt;
+      c += texture(uImage, clamp(uv + vec2(f * blur, 0.0), 0.0, 1.0)).rgb * wgt;
       total += wgt;
     }
     c /= total;
   } else {
-    c = textureGrad(uImage, uv, dx, dy).rgb;
+    c = texture(uImage, uv).rgb;
   }
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(vec3(l), c, 1.0 + 0.4 * min(vT, 1.0));
@@ -236,6 +334,58 @@ void main() {
 }`;
 
 const mod = (n, m) => ((n % m) + m) % m;
+
+function PlainVideoCard({ item, radius }) {
+  const vRef = useRef(null);
+  return jsxs(
+    "figure",
+    {
+      className: "fenix-smear-plain-card",
+      children: [
+        item.videoSrc
+          ? jsx("video", {
+              ref: vRef,
+              src: item.videoSrc,
+              poster: item.src,
+              muted: true,
+              autoPlay: true,
+              playsInline: true,
+              preload: "auto",
+              onTimeUpdate: (e) => {
+                if (e.currentTarget.currentTime >= MAX_VIDEO_SECONDS) {
+                  e.currentTarget.currentTime = 0;
+                }
+              },
+              onEnded: (e) => {
+                e.currentTarget.currentTime = 0;
+                e.currentTarget.play().catch(() => {});
+              },
+              className: "fenix-smear-plain-img",
+              style: { borderRadius: radius },
+            })
+          : jsx("img", {
+              src: item.src,
+              alt: item.alt,
+              className: "fenix-smear-plain-img",
+              style: { borderRadius: radius },
+              loading: "lazy",
+              decoding: "async",
+            }),
+        item.title &&
+          jsx("figcaption", {
+            className: "fenix-smear-plain-title",
+            children: item.title,
+          }),
+        item.caption &&
+          jsx("p", {
+            className: "fenix-smear-plain-caption",
+            children: item.caption,
+          }),
+      ],
+    },
+    item.videoSrc || item.src
+  );
+}
 
 export function SmearCarousel({
   items,
@@ -287,24 +437,21 @@ export function SmearCarousel({
     gl.bindVertexArray(null);
 
     let wake = () => {};
-    const warm = (photo) => {
+    const warm = (media) => {
       gl.useProgram(program.program);
       gl.bindVertexArray(vao);
       gl.viewport(0, 0, 1, 1);
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, photo.tex);
+      gl.bindTexture(gl.TEXTURE_2D, media.tex);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindVertexArray(null);
       wake();
     };
-    const photos = items.map((it) => {
-      const photo = loadPhoto(gl, it.src, () => warm(photo));
-      return photo;
-    });
+    const mediaList = items.map((it) => loadMedia(gl, it, (m) => warm(m)));
+    const hasVideos = mediaList.some((m) => m.isVideo);
 
     const row = { pos: 0, target: 0, vel: 0 };
     let drag = null;
-    let wheelSnap = 0;
     let view = { w: 1, h: 1, dpr: 1 };
     let shown = 0;
 
@@ -360,6 +507,18 @@ export function SmearCarousel({
 
     const draw = () => {
       const m = measure();
+      const visibleCards = cards();
+      // Sync textures only for unique visible media items
+      const synced = new Set();
+      for (const c of visibleCards) {
+        const idx = c.k % n;
+        if (!synced.has(idx)) {
+          synced.add(idx);
+          const media = mediaList[idx];
+          if (media.isVideo) syncVideoTexture(gl, media);
+        }
+      }
+
       gl.viewport(0, 0, el.width, el.height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -377,23 +536,19 @@ export function SmearCarousel({
       gl.uniform1f(program.u("uSmearBlur"), 0.6 + settings.current.smear * 0.8);
       gl.uniform1i(program.u("uImage"), 0);
       gl.activeTexture(gl.TEXTURE0);
-      for (const c of cards()) {
-        const photo = photos[c.k % n];
-        if (!photo.ready) continue;
+      for (const c of visibleCards) {
+        const media = mediaList[c.k % n];
+        if (!media.ready) continue;
         gl.uniform1f(program.u("uCenter"), c.center);
         gl.uniform1f(program.u("uScale"), c.s);
-        gl.uniform2f(program.u("uImageSize"), photo.w, photo.h);
-        gl.bindTexture(gl.TEXTURE_2D, photo.tex);
+        gl.uniform2f(program.u("uImageSize"), media.w, media.h);
+        gl.bindTexture(gl.TEXTURE_2D, media.tex);
         gl.drawArrays(gl.TRIANGLES, 0, plane.length / 2);
       }
       gl.bindVertexArray(null);
     };
 
-    const frame = (dt, now) => {
-      if (wheelSnap && now > wheelSnap) {
-        row.target = Math.round(row.target);
-        wheelSnap = 0;
-      }
+    const frame = (dt) => {
       if (!drag) {
         const k = 70;
         const acc = k * (row.target - row.pos) - 2 * Math.sqrt(k) * row.vel;
@@ -402,7 +557,6 @@ export function SmearCarousel({
       }
       const settled =
         !drag &&
-        !wheelSnap &&
         Math.abs(row.target - row.pos) < 0.0004 &&
         Math.abs(row.vel) < 0.002;
       if (settled) {
@@ -415,10 +569,21 @@ export function SmearCarousel({
         setActive(index);
       }
       draw();
-      return !settled;
+      return !settled || hasVideos;
     };
 
-    const loop = frameLoop(host, frame);
+    const handleVisibility = (visible) => {
+      mediaList.forEach((m) => {
+        if (!m.video) return;
+        if (visible) {
+          m.video.play().catch(() => {});
+        } else {
+          m.video.pause();
+        }
+      });
+    };
+
+    const loop = frameLoop(host, frame, handleVisibility);
     wake = loop.wake;
     wakeRef.current = wake;
     resize();
@@ -506,7 +671,7 @@ export function SmearCarousel({
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
-      photos.forEach((p) => disposePhoto(gl, p));
+      mediaList.forEach((m) => disposeMedia(gl, m));
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program.program);
@@ -525,35 +690,7 @@ export function SmearCarousel({
   if (plain) {
     return jsx("div", {
       className: `fenix-smear-plain ${className}`,
-      children: items.map((it) =>
-        jsxs(
-          "figure",
-          {
-            className: "fenix-smear-plain-card",
-            children: [
-              jsx("img", {
-                src: it.src,
-                alt: it.alt,
-                className: "fenix-smear-plain-img",
-                style: { borderRadius: radius },
-                loading: "lazy",
-                decoding: "async",
-              }),
-              it.title &&
-                jsx("figcaption", {
-                  className: "fenix-smear-plain-title",
-                  children: it.title,
-                }),
-              it.caption &&
-                jsx("p", {
-                  className: "fenix-smear-plain-caption",
-                  children: it.caption,
-                }),
-            ],
-          },
-          it.src
-        )
-      ),
+      children: items.map((it) => jsx(PlainVideoCard, { item: it, radius }, it.videoSrc || it.src)),
     });
   }
 
@@ -590,7 +727,7 @@ export function SmearCarousel({
                 children: `Mostrar ${it.title ?? it.alt}`,
               }),
             },
-            it.src
+            it.videoSrc || it.src
           )
         ),
       }),

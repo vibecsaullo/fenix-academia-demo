@@ -149,8 +149,12 @@ export function loadMedia(gl, item, onReady) {
       video.play().catch(() => {});
     });
 
-    video.src = item.videoSrc;
-    video.load();
+    media.startVideo = () => {
+      if (media.videoStarted || media.disposed) return;
+      media.videoStarted = true;
+      video.src = item.videoSrc;
+      video.load();
+    };
   }
 
   return media;
@@ -194,7 +198,7 @@ export function disposeMedia(gl, media) {
   gl.deleteTexture(media.tex);
 }
 
-export function fitCanvas(canvas, maxDpr = 2) {
+export function fitCanvas(canvas, maxDpr = 1.5) {
   const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
   const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -576,6 +580,7 @@ export function SmearCarousel({
       mediaList.forEach((m) => {
         if (!m.video) return;
         if (visible) {
+          m.startVideo?.();
           m.video.play().catch(() => {});
         } else {
           m.video.pause();
@@ -583,6 +588,13 @@ export function SmearCarousel({
       });
     };
 
+    const bootIo = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        mediaList.forEach((m) => m.startVideo?.());
+        bootIo.disconnect();
+      }
+    }, { rootMargin: "450px 0px" });
+    bootIo.observe(host);
     const loop = frameLoop(host, frame, handleVisibility);
     wake = loop.wake;
     wakeRef.current = wake;
@@ -662,6 +674,7 @@ export function SmearCarousel({
     el.addEventListener("pointercancel", onUp);
 
     return () => {
+      bootIo.disconnect();
       loop.stop();
       ro.disconnect();
       unwatch();

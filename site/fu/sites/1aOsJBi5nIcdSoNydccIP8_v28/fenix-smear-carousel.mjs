@@ -58,7 +58,7 @@ export function planeVertices(columns = 1, rows = columns) {
 
 const MAX_VIDEO_SECONDS = 6;
 
-export function loadMedia(gl, item, onReady) {
+export function loadMedia(gl, item, onReady, videoRack) {
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(
@@ -115,10 +115,15 @@ export function loadMedia(gl, item, onReady) {
     video.crossOrigin = "anonymous";
     video.muted = true;
     video.defaultMuted = true;
+    video.autoplay = true;
     video.playsInline = true;
     video.preload = "auto";
     video.setAttribute("muted", "");
+    video.setAttribute("autoplay", "");
     video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.style.cssText = "width:1px;height:1px;object-fit:cover;";
+    if (videoRack) videoRack.appendChild(video);
     media.video = video;
     media.isVideo = true;
 
@@ -193,6 +198,7 @@ export function disposeMedia(gl, media) {
       media.video.pause();
       media.video.removeAttribute("src");
       media.video.load();
+      if (media.video.parentNode) media.video.parentNode.removeChild(media.video);
     } catch {}
   }
   gl.deleteTexture(media.tex);
@@ -451,7 +457,11 @@ export function SmearCarousel({
       gl.bindVertexArray(null);
       wake();
     };
-    const mediaList = items.map((it) => loadMedia(gl, it, (m) => warm(m)));
+    const videoRack = document.createElement("div");
+    videoRack.setAttribute("aria-hidden", "true");
+    videoRack.style.cssText = "position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.001;pointer-events:none;overflow:hidden;z-index:-1;";
+    host.appendChild(videoRack);
+    const mediaList = items.map((it) => loadMedia(gl, it, (m) => warm(m), videoRack));
     const hasVideos = mediaList.some((m) => m.isVideo);
 
     const row = { pos: 0, target: 0, vel: 0 };
@@ -621,6 +631,12 @@ export function SmearCarousel({
     const localX = (e) => e.clientX - el.getBoundingClientRect().left - view.w / 2;
     const onDown = (e) => {
       if (e.button !== 0) return;
+      mediaList.forEach((m) => {
+        if (m.video) {
+          m.startVideo?.();
+          if (m.video.paused) m.video.play().catch(() => {});
+        }
+      });
       try {
         el.setPointerCapture(e.pointerId);
       } catch {}
@@ -685,6 +701,7 @@ export function SmearCarousel({
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
       mediaList.forEach((m) => disposeMedia(gl, m));
+      if (videoRack.parentNode) videoRack.parentNode.removeChild(videoRack);
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program.program);

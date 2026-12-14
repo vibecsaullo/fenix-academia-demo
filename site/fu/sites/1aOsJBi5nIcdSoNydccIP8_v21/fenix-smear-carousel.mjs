@@ -491,19 +491,10 @@ export function SmearCarousel({
       }
       wake();
     };
-    const onWheel = (e) => {
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (!delta) return;
-      e.preventDefault();
-      row.target += (delta * (e.deltaMode === 1 ? 16 : 1)) / measure().pitch;
-      wheelSnap = performance.now() + 160;
-      wake();
-    };
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
-    el.addEventListener("wheel", onWheel, { passive: false });
 
     return () => {
       loop.stop();
@@ -515,7 +506,6 @@ export function SmearCarousel({
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
-      el.removeEventListener("wheel", onWheel);
       photos.forEach((p) => disposePhoto(gl, p));
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
@@ -604,20 +594,6 @@ export function SmearCarousel({
           )
         ),
       }),
-      jsx("button", {
-        type: "button",
-        className: "fenix-smear-nav fenix-smear-nav-prev",
-        "aria-label": "Aula anterior",
-        onClick: () => engine.current?.step(-1),
-        children: "←",
-      }),
-      jsx("button", {
-        type: "button",
-        className: "fenix-smear-nav fenix-smear-nav-next",
-        "aria-label": "Próxima aula",
-        onClick: () => engine.current?.step(1),
-        children: "→",
-      }),
       jsxs("div", {
         className: "fenix-smear-meta",
         children: [
@@ -650,12 +626,6 @@ export function SmearCarousel({
               },
               `c-${active}`
             ),
-          jsx("p", {
-            className: "fenix-smear-counter",
-            children: `${String(active + 1).padStart(2, "0")} / ${String(
-              items.length
-            ).padStart(2, "0")}`,
-          }),
         ],
       }),
     ],

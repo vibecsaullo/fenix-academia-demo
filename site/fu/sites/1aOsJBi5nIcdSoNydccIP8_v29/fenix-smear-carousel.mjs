@@ -13,6 +13,11 @@ export const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+export const useNativeCarousel = () =>
+  typeof window !== "undefined" &&
+  (prefersReducedMotion() ||
+    window.matchMedia("(max-width: 1023px), (pointer: coarse)").matches);
+
 export function compile(gl, vertexSrc, fragmentSrc) {
   const shader = (type, source) => {
     const s = gl.createShader(type);
@@ -347,6 +352,34 @@ const mod = (n, m) => ((n % m) + m) % m;
 
 function PlainVideoCard({ item, radius }) {
   const vRef = useRef(null);
+  useEffect(() => {
+    const v = vRef.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+    const tryPlay = () => {
+      if (v.paused) v.play().catch(() => {});
+    };
+    tryPlay();
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) tryPlay();
+        else if (!v.paused) v.pause();
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(v);
+    window.addEventListener("touchstart", tryPlay, { passive: true, once: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("touchstart", tryPlay);
+    };
+  }, [item.videoSrc]);
+
   return jsxs(
     "figure",
     {
@@ -361,6 +394,10 @@ function PlainVideoCard({ item, radius }) {
               autoPlay: true,
               playsInline: true,
               preload: "auto",
+              onLoadedData: (e) => {
+                e.currentTarget.muted = true;
+                e.currentTarget.play().catch(() => {});
+              },
               onTimeUpdate: (e) => {
                 if (e.currentTarget.currentTime >= MAX_VIDEO_SECONDS) {
                   e.currentTarget.currentTime = 0;
@@ -425,8 +462,12 @@ export function SmearCarousel({
     const el = canvas.current;
     const host = box.current;
     if (!el || !host || !items.length) return;
+    if (useNativeCarousel()) {
+      setPlain(true);
+      return;
+    }
     const gl = getGL(el);
-    if (!gl || prefersReducedMotion()) {
+    if (!gl) {
       setPlain(true);
       return;
     }

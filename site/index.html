@@ -1599,6 +1599,23 @@ section.framer-15j7nsn {
   .fenix-faq-answer{font-size:14px}
 }
 </style>
+<style id="fenix-about-coverflow-css">
+.fenix-cf-wrap{position:relative;width:100%;max-width:896px;margin:10px auto 6px;padding:0 20px;box-sizing:border-box;outline:none;user-select:none}
+.fenix-cf-stage{position:relative;width:100%;height:350px;padding-bottom:50px;box-sizing:border-box;perspective:1200px;transform-style:preserve-3d;overflow:hidden;cursor:grab;touch-action:pan-y}
+.fenix-cf-stage:active{cursor:grabbing}
+.fenix-cf-slide{position:absolute;top:calc(50% - 25px);left:50%;height:300px;transform-style:preserve-3d;will-change:transform,opacity;border-radius:10px;overflow:hidden;background:#141414;box-shadow:0 16px 36px rgba(0,0,0,0.16);cursor:pointer}
+.fenix-cf-slide img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.fenix-cf-shadow{position:absolute;inset:0;background:rgba(0,0,0,1);pointer-events:none}
+.fenix-cf-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px;z-index:120}
+.fenix-cf-bullet{width:8px;height:8px;padding:0;border:none;border-radius:999px;background:#000;opacity:0.22;cursor:pointer;transition:opacity .2s ease,transform .2s ease}
+.fenix-cf-bullet.is-active{opacity:1;transform:scale(1.15)}
+.fenix-cf-bullet:focus-visible{outline:2px solid #fd6934;outline-offset:2px}
+@media (max-width:520px){
+  .fenix-cf-wrap{padding:0 8px}
+  .fenix-cf-stage{height:285px;padding-bottom:44px}
+  .fenix-cf-slide{top:calc(50% - 22px);height:230px}
+}
+</style>
 </head>
 <body>
 	

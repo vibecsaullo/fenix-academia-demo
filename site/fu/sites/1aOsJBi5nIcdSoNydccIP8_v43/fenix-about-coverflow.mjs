@@ -106,7 +106,7 @@ function CoverflowVideo({ src, alt, shouldPlay }) {
     loop: true,
     playsInline: true,
     controls: false,
-    preload: "auto",
+    preload: shouldPlay ? "auto" : "metadata",
     onLoadedMetadata: tryPlay,
     onLoadedData: tryPlay,
     onCanPlay: tryPlay,

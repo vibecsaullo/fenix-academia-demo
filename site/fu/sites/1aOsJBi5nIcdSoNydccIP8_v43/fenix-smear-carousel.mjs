@@ -122,7 +122,7 @@ export function loadMedia(gl, item, onReady, videoRack) {
     video.playsInline = true;
     video.controls = false;
     video.disablePictureInPicture = true;
-    video.preload = "auto";
+    video.preload = "metadata";
     video.setAttribute("muted", "");
     video.setAttribute("autoplay", "");
     video.setAttribute("loop", "");
@@ -163,6 +163,7 @@ export function loadMedia(gl, item, onReady, videoRack) {
     media.startVideo = () => {
       if (media.videoStarted || media.disposed) return;
       media.videoStarted = true;
+      video.preload = "auto";
       video.src = item.videoSrc;
       video.load();
     };
@@ -489,7 +490,9 @@ export function SmearCarousel({
     gl.bindVertexArray(null);
 
     let wake = () => {};
+    let needsRedraw = true;
     const warm = (media) => {
+      needsRedraw = true;
       gl.useProgram(program.program);
       gl.bindVertexArray(vao);
       gl.viewport(0, 0, 1, 1);
@@ -561,30 +564,36 @@ export function SmearCarousel({
     };
 
     const resize = () => {
-      fitCanvas(el);
+      if (fitCanvas(el)) needsRedraw = true;
       view = {
         w: el.clientWidth,
         h: el.clientHeight,
         dpr: el.width / Math.max(1, el.clientWidth),
       };
+      needsRedraw = true;
       wake();
     };
     const ro = new ResizeObserver(resize);
     ro.observe(el);
 
-    const draw = () => {
+    const draw = (forceRedraw) => {
       const m = measure();
       const visibleCards = cards();
       // Sync textures only for unique visible media items
       const synced = new Set();
+      let textureChanged = false;
       for (const c of visibleCards) {
         const idx = c.k % n;
         if (!synced.has(idx)) {
           synced.add(idx);
           const media = mediaList[idx];
-          if (media.isVideo) syncVideoTexture(gl, media);
+          if (media.isVideo && syncVideoTexture(gl, media)) {
+            textureChanged = true;
+          }
         }
       }
+      if (!forceRedraw && !textureChanged && !needsRedraw) return;
+      needsRedraw = false;
 
       gl.viewport(0, 0, el.width, el.height);
       gl.clearColor(0, 0, 0, 0);
@@ -635,7 +644,8 @@ export function SmearCarousel({
         shown = index;
         setActive(index);
       }
-      draw();
+      if (!settled) needsRedraw = true;
+      draw(!settled);
       return !settled || hasVideos;
     };
 

@@ -172,13 +172,14 @@ export function loadMedia(gl, item, onReady, videoRack) {
   return media;
 }
 
-export function syncVideoTexture(gl, media) {
+export function syncVideoTexture(gl, media, now = performance.now()) {
   const v = media.video;
   if (!v || media.disposed || gl.isContextLost()) return false;
   if (v.currentTime >= MAX_VIDEO_SECONDS) {
     v.currentTime = 0;
   }
   if (v.readyState < 2) return false;
+  if (media.lastUploadAt && now - media.lastUploadAt < 30 && media.hasVideoFrame) return false;
   if (media.lastVideoTime === v.currentTime && media.hasVideoFrame) return false;
 
   gl.bindTexture(gl.TEXTURE_2D, media.tex);
@@ -194,6 +195,7 @@ export function syncVideoTexture(gl, media) {
   media.ready = true;
   media.hasVideoFrame = true;
   media.lastVideoTime = v.currentTime;
+  media.lastUploadAt = now;
   return true;
 }
 
@@ -582,13 +584,25 @@ export function SmearCarousel({
       // Sync textures only for unique visible media items
       const synced = new Set();
       let textureChanged = false;
+      const now = performance.now();
       for (const c of visibleCards) {
         const idx = c.k % n;
         if (!synced.has(idx)) {
           synced.add(idx);
           const media = mediaList[idx];
-          if (media.isVideo && syncVideoTexture(gl, media)) {
-            textureChanged = true;
+          if (media.isVideo) {
+            const isNearCenter = Math.abs(c.off) <= 1.25;
+            if (isNearCenter) {
+              media.startVideo?.();
+              if (media.video && media.video.paused && loop.isVisible()) {
+                media.video.play().catch(() => {});
+              }
+            } else if (media.video && !media.video.paused && media.hasVideoFrame) {
+              media.video.pause();
+            }
+            if (syncVideoTexture(gl, media, now)) {
+              textureChanged = true;
+            }
           }
         }
       }
